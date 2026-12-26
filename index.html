@@ -102,8 +102,29 @@
     }
     .mascot-gate { width: 76px; height: 83px; object-fit: contain; }
     .verify-card h1 { margin: 4px 0 8px; font-size: 1.8rem; letter-spacing: -.06em; }
-    .turnstile-wrap { display: grid; min-height: 65px; place-items: center; margin-top: 18px; }
-    .verify-status { margin: 10px 0 0; color: #a33c32; font-size: .82rem; line-height: 1.45; }
+    .auto-check {
+      display: flex;
+      min-height: 60px;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+      border: 1px solid #dce5dd;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #f8faf8;
+      font-size: .9rem;
+      font-weight: 750;
+    }
+    .auto-check-spinner {
+      width: 19px;
+      height: 19px;
+      border: 2px solid #c9d8cc;
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: auto-spin .75s linear infinite;
+    }
+    @keyframes auto-spin { to { transform: rotate(360deg); } }
 
     .site-header {
       position: absolute;
@@ -361,10 +382,10 @@
     <div class="verify-card">
       <img class="mascot-gate" src="assets/zombie.webp" alt="EASYPACK zombie mascot">
       <h1 id="verifyTitle">EASYPACK</h1>
-      <div class="turnstile-wrap">
-        <div id="turnstileContainer" data-sitekey="0x4AAAAAAHCe5OEdplr1KAbX"></div>
+      <div class="auto-check" role="status" aria-live="polite">
+        <span class="auto-check-spinner" aria-hidden="true"></span>
+        <span data-i18n="gateLoading">Preparing EASYPACK...</span>
       </div>
-      <p class="verify-status" id="verifyStatus" role="status" aria-live="polite" hidden></p>
     </div>
   </section>
 
@@ -648,9 +669,7 @@
     };
     const copy = {
       en: {
-        verifyFailed: "Verification failed. Please try again.",
-        verifyUnavailable: "Verification is unavailable. Check your connection and try again.",
-        verifyExpired: "Verification expired. Please try again.",
+        gateLoading: "Preparing EASYPACK...",
         navFeatures: "Features", navSupport: "Support", navGuide: "How to use", navFaq: "FAQ", navDiscord: "Discord", login: "Log in",
         heroEyebrow: "Your Minecraft community hub", heroTitle: "EASYPACK DOWNLOAD", heroCopy: "Find Minecraft packs and mods, learn how to install them, and get help from the community.", continue: "CONTINUE", browse: "Explore downloads",
         showcaseEyebrow: "Minecraft Java Edition", showcaseTitle: "Custom items and mobs", showcaseCopy: "Explore community-made weapons, creatures, and visual changes. Check each download's game version and creator notes before installing.", resourceEyebrow: "Resource packs", resourceTitle: "Choose the look you like", resourceCopy: "Preview your resource-pack list, then browse the pack collection below to find a style to try.",
@@ -682,9 +701,7 @@
         serversSoon: "PvP server listings are coming soon. Join Discord to suggest a server.", serverName: "My Server", serverAddress: "Server address: easypackpvp.asia", serverStatus: "COMING SOON", noResults: "No matching resources found."
       },
       vi: {
-        verifyFailed: "Xác minh không thành công. Vui lòng thử lại.",
-        verifyUnavailable: "Không thể xác minh lúc này. Hãy kiểm tra kết nối rồi thử lại.",
-        verifyExpired: "Xác minh đã hết hạn. Vui lòng thử lại.",
+        gateLoading: "Đang chuẩn bị EASYPACK...",
         navFeatures: "Tính năng", navSupport: "Hỗ trợ", navGuide: "Cách dùng", navFaq: "Hỏi đáp", navDiscord: "Discord", login: "Đăng nhập",
         heroEyebrow: "Góc cộng đồng Minecraft của bạn", heroTitle: "EASYPACK DOWNLOAD", heroCopy: "Tìm pack và mod Minecraft, xem cách cài đặt và nhận hỗ trợ từ cộng đồng.", continue: "TIẾP TỤC", browse: "Xem nội dung tải xuống",
         showcaseEyebrow: "Minecraft Java Edition", showcaseTitle: "Vật phẩm và mob tùy chỉnh", showcaseCopy: "Khám phá vũ khí, sinh vật và thay đổi hình ảnh do cộng đồng tạo. Hãy kiểm tra phiên bản trò chơi và ghi chú của tác giả trước khi cài.", resourceEyebrow: "Resource packs", resourceTitle: "Chọn giao diện bạn thích", resourceCopy: "Xem danh sách resource pack minh họa, rồi tìm phong cách phù hợp trong bộ sưu tập pack bên dưới.",
@@ -720,60 +737,6 @@
     let selectedCategory = "pack";
     let authMode = "login";
     let signupVerified = false;
-    let turnstileWidgetId = null;
-    let verificationPending = false;
-
-    function setVerifyStatus(messageKey) {
-      const status = document.getElementById("verifyStatus");
-      status.dataset.messageKey = messageKey || "";
-      status.textContent = messageKey ? copy[language][messageKey] : "";
-      status.hidden = !messageKey;
-    }
-
-    function renderTurnstileWidget() {
-      if (!window.turnstile) return;
-      const container = document.getElementById("turnstileContainer");
-      if (turnstileWidgetId !== null) window.turnstile.remove(turnstileWidgetId);
-      turnstileWidgetId = window.turnstile.render(container, {
-        sitekey: container.dataset.sitekey,
-        theme: "light",
-        language,
-        action: "easypack_access",
-        callback: verifyTurnstileToken,
-        "error-callback": () => setVerifyStatus("verifyUnavailable"),
-        "expired-callback": () => setVerifyStatus("verifyExpired")
-      });
-    }
-
-    async function verifyTurnstileToken(token) {
-      if (verificationPending) return;
-      verificationPending = true;
-      setVerifyStatus("");
-      try {
-        const response = await fetch("/api/verify-turnstile", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token })
-        });
-        const result = await response.json();
-        if (!response.ok || result.success !== true) {
-          setVerifyStatus("verifyFailed");
-          if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
-          return;
-        }
-        window.setTimeout(() => {
-          document.getElementById("verifyScreen").classList.add("hidden");
-          document.getElementById("siteContent").classList.remove("hidden");
-          document.body.classList.remove("locked");
-        }, 250);
-      } catch {
-        setVerifyStatus("verifyUnavailable");
-        if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
-      } finally {
-        verificationPending = false;
-      }
-    }
-
     function translatePage() {
       document.documentElement.lang = language;
       document.querySelectorAll("[data-i18n]").forEach((node) => {
@@ -785,11 +748,8 @@
         if (copy[language][key]) node.placeholder = copy[language][key];
       });
       document.querySelectorAll("[data-language-label]").forEach((node) => { node.textContent = language.toUpperCase(); });
-      const verifyStatus = document.getElementById("verifyStatus");
-      if (verifyStatus.dataset.messageKey) setVerifyStatus(verifyStatus.dataset.messageKey);
       updateAuthMode();
       renderResources();
-      if (!document.getElementById("verifyScreen").classList.contains("hidden")) renderTurnstileWidget();
     }
 
     function renderResources() {
@@ -1003,13 +963,11 @@
     }));
     document.getElementById("year").textContent = new Date().getFullYear();
     translatePage();
-    const turnstileScript = document.createElement("script");
-    turnstileScript.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    turnstileScript.async = true;
-    turnstileScript.defer = true;
-    turnstileScript.addEventListener("load", renderTurnstileWidget);
-    turnstileScript.addEventListener("error", () => setVerifyStatus("verifyUnavailable"));
-    document.head.append(turnstileScript);
+    window.setTimeout(() => {
+      document.getElementById("verifyScreen").classList.add("hidden");
+      document.getElementById("siteContent").classList.remove("hidden");
+      document.body.classList.remove("locked");
+    }, 1200);
   </script>
 </body>
 </html>
