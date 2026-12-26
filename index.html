@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2e6f40">
+  <meta name="description" content="EASYPACK — Minecraft packs, mods, guides and community support.">
+  <title>EASYPACK! — Minecraft Packs & Mods</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #2e6f40;
+      --green-dark: #1b4332;
+      --green-soft: #e8f2e8;
+      --ink: #18372a;
+      --muted: #63766a;
+      --paper: #fbfdf9;
+      --line: #dce8dc;
+      --white: #fff;
+      --shadow: 0 22px 70px rgba(27, 67, 50, .13);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    body.locked { overflow: hidden; }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    .hidden { display: none !important; }
+    .container { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+
+    .verify-screen {
+      position: fixed;
+      z-index: 20;
+      isolation: isolate;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at 16% 15%, rgba(153, 203, 144, .3), transparent 36%),
+        radial-gradient(ellipse at 88% 70%, rgba(83, 139, 92, .24), transparent 38%),
+        url("assets/green-watercolor.svg") center / cover,
+        linear-gradient(135deg, #2e6f40, #1b4332);
+    }
+    .verify-screen::-webkit-scrollbar { display: none; }
+    .verify-screen::before {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      content: "";
+      background: url("assets/verify-pattern.svg") 0 0 / 220px 220px repeat;
+      opacity: .85;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+    .verify-screen::after {
+      position: absolute;
+      z-index: 0;
+      right: -8%;
+      bottom: -110px;
+      left: -8%;
+      height: 155px;
+      content: "";
+      border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+      background: rgba(207, 231, 201, .12);
+      box-shadow: 0 -24px 65px rgba(194, 230, 184, .1);
+      pointer-events: none;
+    }
+    .language-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      padding: 8px 13px;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+      font-size: .84rem;
+      font-weight: 750;
+    }
+    .gate-language { position: absolute; z-index: 2; top: 22px; right: 28px; color: white; }
+    .verify-card {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 430px);
+      padding: 28px 32px 25px;
+      border: 1px solid rgba(255,255,255,.76);
+      border-radius: 24px;
+      background: rgba(255,255,255,.97);
+      box-shadow: 0 16px 0 rgba(217, 233, 219, .85), var(--shadow);
+      text-align: center;
+    }
+    .mascot-gate { width: 76px; height: 83px; object-fit: contain; }
+    .verify-card h1 { margin: 4px 0 8px; font-size: 1.8rem; letter-spacing: -.06em; }
+    .turnstile-wrap { display: grid; min-height: 65px; place-items: center; margin-top: 18px; }
+    .verify-status { margin: 10px 0 0; color: #a33c32; font-size: .82rem; line-height: 1.45; }
+
+    .site-header {
+      position: absolute;
+      z-index: 5;
+      top: 0;
+      right: 0;
+      left: 0;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      color: white;
+      background: transparent;
+    }
+    .nav-wrap { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; text-decoration: none; }
+    .brand img { width: 46px; height: 49px; object-fit: contain; }
+    .brand-name { color: white; font-size: 1.35rem; font-weight: 950; letter-spacing: -.065em; }
+    .brand-name span { color: #d8f0cf; }
+    .nav-links { display: flex; align-items: center; gap: clamp(13px, 2vw, 27px); }
+    .nav-links a { color: #f5fff3; font-size: .9rem; font-weight: 760; text-decoration: none; }
+    .nav-links a:hover { color: #d8f0cf; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-language { color: white; }
+    .button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 21px;
+      color: white;
+      background: linear-gradient(120deg, var(--green), var(--green-dark));
+      box-shadow: 0 7px 18px rgba(27, 67, 50, .18);
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(27, 67, 50, .24); }
+    .button:disabled { cursor: not-allowed; opacity: .56; box-shadow: none; }
+    .button-light { color: var(--green-dark); background: white; box-shadow: 0 8px 20px rgba(21, 57, 40, .12); }
+    .button-outline { border: 1px solid var(--line); color: var(--green-dark); background: white; box-shadow: none; }
+    .site-header .nav-actions .button { min-height: 44px; border: 1px solid rgba(255,255,255,.8); color: white; background: rgba(255,255,255,.08); box-shadow: none; }
+    .menu-button { display: none; border: 0; padding: 8px; color: var(--ink); background: transparent; font-size: 1.35rem; cursor: pointer; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 126px 0 105px;
+      color: white;
+      background:
+        radial-gradient(ellipse at 17% 19%, rgba(139, 190, 109, .62), transparent 25%),
+        radial-gradient(ellipse at 37% 65%, rgba(104, 159, 83, .58), transparent 27%),
+        radial-gradient(ellipse at 76% 16%, rgba(116, 171, 101, .52), transparent 24%),
+        radial-gradient(ellipse at 86% 74%, rgba(72, 128, 67, .52), transparent 29%),
+        radial-gradient(ellipse at 52% 30%, rgba(42, 101, 54, .78), transparent 37%),
+        linear-gradient(125deg, #377b45, #1b4332);
+    }
+    .hero::before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      opacity: .75;
+      background:
+        radial-gradient(ellipse 260px 150px at 6% 12%, rgba(178, 211, 143, .55), transparent 82%),
+        radial-gradient(ellipse 220px 180px at 18% 72%, rgba(123, 171, 101, .52), transparent 82%),
+        radial-gradient(ellipse 290px 160px at 33% 22%, rgba(157, 193, 126, .43), transparent 82%),
+        radial-gradient(ellipse 280px 190px at 48% 82%, rgba(95, 146, 81, .46), transparent 83%),
+        radial-gradient(ellipse 240px 170px at 65% 18%, rgba(168, 200, 136, .4), transparent 84%),
+        radial-gradient(ellipse 300px 190px at 82% 62%, rgba(99, 151, 84, .45), transparent 82%),
+        radial-gradient(ellipse 230px 140px at 99% 12%, rgba(177, 209, 146, .44), transparent 82%),
+        url("assets/green-watercolor.svg") center / 100% 100% no-repeat;
+      mix-blend-mode: screen;
+      filter: blur(10px) contrast(1.12);
+      pointer-events: none;
+    }
+    .hero::after {
+      position: absolute;
+      right: -5%;
+      bottom: -81px;
+      left: -5%;
+      height: 115px;
+      content: "";
+      transform: rotate(-1.2deg);
+      border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+      background: var(--paper);
+    }
+    .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 45px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; color: #d4ebd2; font-size: .81rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow::before { width: 24px; height: 2px; content: ""; background: #b9dfae; }
+    .hero h1 { max-width: 700px; margin: 0; font-size: clamp(3.2rem, 7.4vw, 6rem); font-weight: 950; line-height: .98; letter-spacing: -.075em; }
+    .hero-copy { max-width: 540px; margin: 22px 0 28px; color: #e2f0e1; font-size: 1.08rem; line-height: 1.75; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-art { display: flex; min-height: 320px; align-items: center; flex-direction: column; justify-content: center; }
+    .java-badge { padding: 13px 19px; border: 1px solid rgba(255,255,255,.54); border-radius: 14px; color: white; background: rgba(255,255,255,.12); box-shadow: 0 12px 35px rgba(9, 31, 18, .12); text-align: center; }
+    .java-badge strong { display: block; font-size: 1.17rem; font-weight: 950; letter-spacing: .06em; }
+    .java-badge span { display: block; margin-top: 3px; color: #d4ebd2; font-size: .75rem; font-weight: 800; letter-spacing: .18em; }
+    .hero-arrow { width: 68px; height: 47px; margin: 2px 0 -4px 96px; overflow: visible; }
+    .hero-arrow path { fill: none; stroke: #f4fff1; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; }
+    .hero-art img { width: 120px; height: 152px; object-fit: contain; filter: drop-shadow(0 16px 12px rgba(9, 31, 18, .3)); animation: float 4s ease-in-out infinite; }
+    .pack-badge { margin-top: -2px; border-radius: 999px; padding: 9px 17px; color: var(--green-dark); background: #f7fff3; box-shadow: 0 8px 20px rgba(9, 31, 18, .15); font-size: .8rem; font-weight: 950; letter-spacing: .12em; }
+    @keyframes float { 50% { transform: translateY(-12px) rotate(2deg); } }
+
+    .showcase { padding: 72px 0; background: #f0f6ee; }
+    .showcase-grid { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: clamp(35px, 7vw, 88px); }
+    .showcase-photo { position: relative; display: grid; overflow: hidden; aspect-ratio: 1.7; place-items: center; transform: rotate(-2deg); border: 3px solid var(--green-dark); border-radius: 22px; padding: 8px; background: radial-gradient(ellipse at 50% 43%, #d9edd1, transparent 56%), linear-gradient(140deg, #fbfff7, #e6f2e1); box-shadow: 0 19px 42px rgba(27, 67, 50, .2); }
+    .showcase-photo::before, .showcase-photo::after { position: absolute; border: 1px solid rgba(46, 111, 64, .18); border-radius: 50%; content: ""; }
+    .showcase-photo::before { width: 250px; height: 250px; }
+    .showcase-photo::after { width: 190px; height: 190px; border-style: dashed; }
+    .showcase-photo img { position: relative; z-index: 1; display: block; width: auto; height: clamp(175px, 24vw, 250px); max-width: 52%; object-fit: contain; filter: brightness(1.12) drop-shadow(0 15px 10px rgba(27, 67, 50, .19)); mix-blend-mode: darken; }
+    .showcase-label { position: absolute; z-index: 2; border: 1px solid rgba(46, 111, 64, .16); border-radius: 999px; padding: 8px 12px; color: var(--green-dark); background: rgba(255,255,255,.86); box-shadow: 0 6px 16px rgba(27, 67, 50, .1); font-size: .7rem; font-weight: 900; letter-spacing: .08em; }
+    .showcase-label-top { top: 18px; left: 18px; transform: rotate(-5deg); }
+    .showcase-label-bottom { right: 18px; bottom: 18px; transform: rotate(4deg); }
+    .showcase-cube { position: absolute; bottom: 24px; left: 20%; width: 36px; height: 36px; transform: rotate(-12deg); border: 2px solid #244b2d; border-radius: 7px; background: linear-gradient(135deg, #a5d781 0 32%, #4e8b48 33% 68%, #2c6138 69%); box-shadow: 0 6px 10px rgba(27,67,50,.18); }
+    .showcase-spark { position: absolute; z-index: 2; color: #86b65f; font-size: 1.5rem; }
+    .showcase-spark-one { top: 22%; right: 23%; }
+    .showcase-spark-two { bottom: 25%; left: 29%; font-size: 1rem; }
+    .showcase-copy .eyebrow { color: var(--green); }
+    .showcase-copy .eyebrow::before { background: #78a976; }
+    .showcase-copy h2 { margin: 0 0 18px; color: var(--green-dark); font-size: clamp(2.25rem, 4vw, 3.45rem); line-height: 1.06; letter-spacing: -.065em; }
+    .showcase-copy p { margin: 0; color: #5d7663; font-size: 1.02rem; line-height: 1.8; }
+    .resource-showcase { display: grid; grid-template-columns: .55fr 1.45fr; align-items: center; gap: 35px; margin-top: 78px; }
+    .resource-showcase h3 { margin: 0 0 10px; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.045em; }
+    .resource-showcase p { margin: 0; color: var(--muted); line-height: 1.7; }
+    .resource-menu-shot { overflow: hidden; border: 1px solid #354456; border-radius: 14px; box-shadow: 0 16px 40px rgba(20, 32, 52, .2); }
+    .resource-menu-shot img { display: block; width: 100%; height: auto; }
+
+    .section { padding: 78px 0; }
+    .section-tint { background: #f0f6ee; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 30px; }
+    .section-heading h2 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.06em; }
+    .section-heading p { max-width: 470px; margin: 0; color: var(--muted); line-height: 1.65; }
+    .catalog-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 25px; }
+    .tabs { display: inline-flex; flex-wrap: wrap; gap: 7px; padding: 5px; border: 1px solid var(--line); border-radius: 999px; background: white; }
+    .tab { border: 0; border-radius: 999px; padding: 10px 17px; color: #597061; background: transparent; cursor: pointer; font-weight: 780; }
+    .tab[aria-selected="true"] { color: white; background: var(--green); }
+    .search-box { width: min(280px, 100%); min-height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: 0 16px; outline: none; background: white; }
+    .search-box:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(46, 111, 64, .12); }
+    .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .item-card { display: flex; min-height: 188px; flex-direction: column; align-items: flex-start; padding: 21px; border: 1px solid var(--line); border-radius: 19px; background: white; box-shadow: 0 8px 22px rgba(29, 69, 43, .045); }
+    .card-tag { display: inline-block; margin-bottom: 12px; border-radius: 999px; padding: 5px 10px; color: var(--green-dark); background: var(--green-soft); font-size: .72rem; font-weight: 850; }
+    .item-card h3 { overflow-wrap: anywhere; margin: 0 0 9px; font-size: 1.02rem; letter-spacing: -.02em; }
+    .item-card p { margin: 0 0 17px; color: var(--muted); font-size: .88rem; line-height: 1.55; }
+    .card-link { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; color: var(--green); font-size: .88rem; font-weight: 850; text-decoration: none; cursor: pointer; }
+    .card-link:hover { color: var(--green-dark); }
+    .card-link-button { border: 0; padding: 0; background: transparent; font-family: inherit; }
+    .empty-state { grid-column: 1 / -1; padding: 45px 20px; border: 1px dashed #bbcfbd; border-radius: 18px; color: var(--muted); text-align: center; }
+
+    .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+    .feature-card { min-height: 230px; padding: 25px; border: 1px solid var(--line); border-radius: 20px; background: white; }
+    .feature-icon { display: grid; width: 45px; height: 45px; place-items: center; margin-bottom: 18px; border-radius: 14px; color: var(--green-dark); background: var(--green-soft); font-size: 1.25rem; }
+    .feature-card h3 { margin: 0 0 10px; font-size: 1.15rem; }
+    .feature-card p { margin: 0 0 18px; color: var(--muted); line-height: 1.65; }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: guide; }
+    .step { position: relative; padding: 25px; border-radius: 18px; background: white; counter-increment: guide; }
+    .step::before { display: grid; width: 36px; height: 36px; place-items: center; margin-bottom: 16px; border-radius: 50%; color: white; background: var(--green); content: counter(guide); font-weight: 900; }
+    .step h3 { margin: 0 0 9px; }
+    .step p { margin: 0; color: var(--muted); line-height: 1.65; }
+    .notice { margin-top: 18px; border-left: 3px solid var(--green); padding: 12px 15px; color: var(--muted); background: white; line-height: 1.6; }
+    .faq-layout { display: grid; grid-template-columns: .7fr 1.3fr; gap: 70px; }
+    .faq-layout h2 { max-width: 330px; margin: 0; font-size: clamp(2.3rem, 4vw, 3.5rem); line-height: 1.05; letter-spacing: -.07em; }
+    .faq-list details { border-bottom: 1px solid var(--line); }
+    .faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 19px 0; cursor: pointer; font-size: 1.02rem; font-weight: 800; list-style: none; }
+    .faq-list summary::-webkit-details-marker { display: none; }
+    .faq-list summary::after { color: var(--green); content: "+"; font-size: 1.4rem; font-weight: 500; }
+    .faq-list details[open] summary::after { content: "−"; }
+    .faq-list details p { margin: -3px 32px 19px 0; color: var(--muted); line-height: 1.7; }
+    .discord-section { padding: 74px 0; color: white; background: linear-gradient(120deg, #2e6f40, #1b4332); }
+    .discord-inner { display: flex; align-items: center; justify-content: space-between; gap: 35px; }
+    .discord-inner h2 { margin: 0 0 10px; font-size: clamp(2.2rem, 5vw, 3.8rem); letter-spacing: -.07em; }
+    .discord-inner p { max-width: 570px; margin: 0; color: #e1eee1; line-height: 1.7; }
+    .site-footer { padding: 26px 0; color: var(--muted); background: #f0f6ee; font-size: .85rem; }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .footer-inner a { color: var(--green); font-weight: 800; text-decoration: none; }
+
+    .modal-backdrop { position: fixed; z-index: 30; inset: 0; display: grid; overflow-y: auto; place-items: center; padding: 20px; background: rgba(14, 33, 22, .55); }
+    .auth-modal { position: relative; width: min(100%, 480px); max-height: calc(100vh - 40px); overflow-y: auto; border-radius: 24px; padding: 29px; background: white; box-shadow: var(--shadow); }
+    .modal-close { position: absolute; top: 17px; right: 17px; width: 36px; height: 36px; border: 0; border-radius: 50%; color: var(--muted); background: #f1f5f0; cursor: pointer; font-size: 1.2rem; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 5px 38px 24px 0; border-radius: 13px; padding: 4px; background: #edf4ed; }
+    .auth-tab { border: 0; border-radius: 10px; padding: 10px; color: var(--muted); background: transparent; cursor: pointer; font-weight: 800; }
+    .auth-tab[aria-selected="true"] { color: var(--green-dark); background: white; box-shadow: 0 2px 7px rgba(23, 63, 38, .1); }
+    .auth-modal h2 { margin: 0 0 7px; font-size: 2rem; letter-spacing: -.06em; }
+    .auth-intro { margin: 0 0 19px; color: var(--muted); line-height: 1.55; }
+    .discord-gate-actions { display: grid; gap: 12px; margin-top: 21px; }
+    .discord-gate-actions .button { width: 100%; }
+    .discord-join-confirm { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; color: var(--ink); font-size: .88rem; line-height: 1.5; }
+    .discord-join-confirm input { flex: 0 0 auto; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--green); }
+    .discord-gate-actions .button[aria-disabled="true"] { pointer-events: none; opacity: .5; }
+    .signup-verify { display: flex; align-items: flex-start; gap: 9px; margin: 4px 0 14px; color: var(--muted); font-size: .84rem; line-height: 1.5; }
+    .signup-verify input { flex: 0 0 auto; width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--green); }
+    .form-field { display: block; margin: 0 0 14px; font-size: .87rem; font-weight: 750; }
+    .form-field input, .form-field textarea, .form-field select { display: block; width: 100%; min-height: 46px; margin-top: 7px; border: 1px solid #d4e1d5; border-radius: 11px; padding: 10px 13px; outline: none; background: white; }
+    .form-field textarea { min-height: 96px; resize: vertical; }
+    .form-field input:focus, .form-field textarea:focus, .form-field select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(46, 111, 64, .11); }
+    .field-hint { display: block; margin-top: 6px; color: var(--muted); font-size: .76rem; font-weight: 450; line-height: 1.5; }
+    .form-message { min-height: 22px; margin: 10px 0; color: var(--green-dark); font-size: .86rem; line-height: 1.5; }
+    .form-note { margin: 13px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.55; }
+    .modal-form .button { width: 100%; }
+
+    @media (max-width: 850px) {
+      .nav-links { position: absolute; top: 75px; right: 20px; left: 20px; display: none; align-items: stretch; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: 16px; padding: 10px; background: white; box-shadow: var(--shadow); }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 12px; }
+      .nav-links a { color: #385242; }
+      .menu-button { display: inline-block; color: white; }
+      .nav-actions .nav-language { display: none; }
+      .hero-inner { grid-template-columns: 1fr .55fr; gap: 15px; }
+      .hero-art img { width: 112px; height: 135px; }
+      .showcase-grid, .resource-showcase { grid-template-columns: 1fr; }
+      .showcase-grid { gap: 42px; }
+      .resource-showcase { gap: 20px; margin-top: 55px; }
+      .faq-layout { gap: 35px; }
+    }
+    @media (max-width: 620px) {
+      .container { width: min(100% - 30px, 1120px); }
+      .nav-wrap { min-height: 68px; gap: 8px; }
+      .brand img { width: 31px; height: 36px; }
+      .brand-name { font-size: 1.12rem; }
+      .nav-actions { gap: 5px; }
+      .nav-actions .button { min-height: 40px; padding: 0 12px; font-size: .8rem; }
+      .hero { padding: 103px 0 78px; }
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-art { min-height: 0; align-items: center; flex-direction: row; justify-content: flex-start; gap: 8px; margin-top: 20px; }
+      .java-badge { padding: 9px 11px; }
+      .java-badge strong { font-size: .82rem; }
+      .java-badge span { font-size: .62rem; }
+      .hero-arrow { width: 37px; height: 33px; margin: 0 -5px; transform: rotate(30deg); }
+      .hero-art img { width: 70px; height: 96px; }
+      .pack-badge { margin-left: -7px; padding: 7px 10px; font-size: .62rem; }
+      .hero-copy { max-width: 100%; font-size: .98rem; }
+      .hero h1 { max-width: 450px; font-size: clamp(2.8rem, 14vw, 4.5rem); }
+      .showcase { padding: 54px 0; }
+      .showcase-photo { padding: 5px; border-radius: 15px; }
+      .showcase-photo img { border-radius: 9px; }
+      .section { padding: 58px 0; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+      .catalog-controls { align-items: stretch; flex-direction: column; }
+      .tabs { align-self: flex-start; }
+      .search-box { width: 100%; }
+      .card-grid, .feature-grid, .steps { grid-template-columns: 1fr; }
+      .item-card { min-height: 165px; }
+      .faq-layout { grid-template-columns: 1fr; gap: 25px; }
+      .faq-layout h2 { max-width: 440px; }
+      .discord-inner { align-items: flex-start; flex-direction: column; }
+      .auth-modal { padding: 23px 19px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="locked">
+  <section class="verify-screen" id="verifyScreen" aria-labelledby="verifyTitle">
+    <button class="language-switch gate-language" type="button" data-language-toggle aria-label="Switch language">文 A <span data-language-label>EN</span></button>
+    <div class="verify-card">
+      <img class="mascot-gate" src="assets/zombie.webp" alt="EASYPACK zombie mascot">
+      <h1 id="verifyTitle">EASYPACK</h1>
+      <div class="turnstile-wrap">
+        <div id="turnstileContainer" data-sitekey="0x4AAAAAAHCe5OEdplr1KAbX"></div>
+      </div>
+      <p class="verify-status" id="verifyStatus" role="status" aria-live="polite" hidden></p>
+    </div>
+  </section>
+
+  <div id="siteContent" class="hidden">
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a class="brand" href="#top" aria-label="EASYPACK home">
+          <img src="assets/zombie.webp" alt="">
+          <span class="brand-name">EASYPACK<span>!</span></span>
+        </a>
+        <nav class="nav-links" id="mainNav" aria-label="Main navigation">
+          <a href="#features" data-i18n="navFeatures">Features</a>
+          <a href="#support" data-i18n="navSupport">Support</a>
+          <a href="#guide" data-i18n="navGuide">How to use</a>
+          <a href="#faq" data-i18n="navFaq">FAQ</a>
+          <a href="#discord" data-i18n="navDiscord">Discord</a>
+        </nav>
+        <div class="nav-actions">
+          <button class="language-switch nav-language" type="button" data-language-toggle aria-label="Switch language">文 A <span data-language-label>EN</span></button>
+          <button class="button" type="button" data-open-auth><span data-i18n="login">Log in</span> ↗</button>
+          <button class="menu-button" id="menuButton" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-inner">
+          <div>
+            <span class="eyebrow" data-i18n="heroEyebrow">Your Minecraft community hub</span>
+            <h1 data-i18n="heroTitle">EASYPACK DOWNLOAD</h1>
+            <p class="hero-copy" data-i18n="heroCopy">Find Minecraft packs and mods, learn how to install them, and get help from the community.</p>
+            <div class="hero-actions">
+              <button class="button button-light" type="button" data-open-auth="signup"><span data-i18n="continue">CONTINUE</span> <span aria-hidden="true">→</span></button>
+              <a class="button button-outline" href="#catalog" data-i18n="browse">Explore downloads</a>
+            </div>
+          </div>
+          <div class="hero-art" aria-label="Minecraft Java Edition and EASYPACK">
+            <div class="java-badge"><strong>MINECRAFT</strong><span>JAVA EDITION</span></div>
+            <svg class="hero-arrow" viewBox="0 0 74 50" aria-hidden="true"><path d="M4 7c30-11 49 6 38 17-9 8-18-4-8-8 13-5 26 9 27 26m-1-1-12-9m12 9 5-14"></path></svg>
+            <img src="assets/zombie.webp" alt="EASYPACK zombie mascot">
+            <span class="pack-badge">EASYPACK DOWNLOAD</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="java-edition">
+        <div class="container">
+          <div class="showcase-grid">
+            <div class="showcase-photo">
+              <span class="showcase-label showcase-label-top">JAVA EDITION</span>
+              <span class="showcase-cube" aria-hidden="true"></span>
+              <span class="showcase-spark showcase-spark-one" aria-hidden="true">✦</span>
+              <span class="showcase-spark showcase-spark-two" aria-hidden="true">✦</span>
+              <img src="assets/minecraft-character.webp" alt="Minecraft character wearing a blue shirt">
+              <span class="showcase-label showcase-label-bottom">MOD / PACK</span>
+            </div>
+            <div class="showcase-copy">
+              <span class="eyebrow" data-i18n="showcaseEyebrow">Minecraft Java Edition</span>
+              <h2 data-i18n="showcaseTitle">Custom items and mobs</h2>
+              <p data-i18n="showcaseCopy">Explore community-made weapons, creatures, and visual changes. Check each download's game version and creator notes before installing.</p>
+            </div>
+          </div>
+          <div class="resource-showcase">
+            <div>
+              <span class="eyebrow" style="color:var(--green)" data-i18n="resourceEyebrow">Resource packs</span>
+              <h3 data-i18n="resourceTitle">Choose the look you like</h3>
+              <p data-i18n="resourceCopy">Preview your resource-pack list, then browse the pack collection below to find a style to try.</p>
+            </div>
+            <div class="resource-menu-shot">
+              <img src="assets/resource-pack-menu.png" alt="Minecraft resource pack selection screen">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow" style="color:var(--green)" data-i18n="catalogEyebrow">Explore the collection</span>
+              <h2 data-i18n="catalogTitle">Packs, mods & more</h2>
+            </div>
+            <p data-i18n="catalogIntro">Browse community resources. You can explore and download without creating an account.</p>
+          </div>
+          <div class="catalog-controls" id="catalog">
+            <div class="tabs" role="tablist" aria-label="Resource categories">
+              <button class="tab" type="button" role="tab" aria-selected="true" data-category="pack" data-i18n="tabPacks">Packs</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-category="mod" data-i18n="tabMods">Mods</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-category="server" data-i18n="tabServers">PvP servers</button>
+            </div>
+            <input class="search-box" id="catalogSearch" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Search resources...">
+          </div>
+          <div class="card-grid" id="catalogGrid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="section section-tint" id="support">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow" style="color:var(--green)" data-i18n="supportEyebrow">We can help</span>
+              <h2 data-i18n="supportTitle">Support & community</h2>
+            </div>
+            <p data-i18n="supportIntro">Need help, found a bug, or want to share something useful? Join the Discord and open a ticket.</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">✉</div>
+              <h3 data-i18n="ticketTitle">Open a support ticket</h3>
+              <p data-i18n="ticketCopy">Ask about downloads, installation, or report an issue in the support channel.</p>
+              <a class="card-link" href="https://discord.gg/e6jWkpZyBv" target="_blank" rel="noopener noreferrer"><span data-i18n="openDiscordTicket">Open a Discord ticket</span> ↗</a>
+            </article>
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">⬆</div>
+              <h3 data-i18n="submitTitle">Share a pack or mod</h3>
+              <p data-i18n="submitCopy">Have permission to share a resource? Send its name, version, source, and creator credits to the community.</p>
+              <a class="card-link" href="https://discord.gg/e6jWkpZyBv" target="_blank" rel="noopener noreferrer"><span data-i18n="submitLink">Suggest a resource</span> ↗</a>
+            </article>
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">☻</div>
+              <h3 data-i18n="communityTitle">Community & updates</h3>
+              <p data-i18n="communityCopy">Meet other players, discuss PvP, get updates, and check community rules on Discord.</p>
+              <a class="card-link" href="https://discord.gg/e6jWkpZyBv" target="_blank" rel="noopener noreferrer"><span data-i18n="joinCommunity">Join the community</span> ↗</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="guide">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow" style="color:var(--green)" data-i18n="guideEyebrow">Quick start</span>
+              <h2 data-i18n="guideTitle">How to use Easypack</h2>
+            </div>
+            <p data-i18n="guideIntro">A few steps to get a resource running and find help when you need it.</p>
+          </div>
+          <div class="steps">
+            <article class="step">
+              <h3 data-i18n="guideStep1Title">Choose a download</h3>
+              <p data-i18n="guideStep1Copy">Open Packs or Mods and choose a resource. Check its version and read the creator's notes before downloading.</p>
+            </article>
+            <article class="step">
+              <h3 data-i18n="guideStep2Title">Install it safely</h3>
+              <p data-i18n="guideStep2Copy">For a pack, extract the ZIP if needed and follow its included instructions. For a Fabric mod, install the matching Fabric Loader and API, then place the JAR in your Minecraft “mods” folder.</p>
+            </article>
+            <article class="step">
+              <h3 data-i18n="guideStep3Title">Get help on Discord</h3>
+              <p data-i18n="guideStep3Copy">Create a Discord account with an email, username, and password, verify your email, then join our server and open a ticket if you need support.</p>
+            </article>
+          </div>
+          <p class="notice" data-i18n="guideNotice">Only install files from sources you trust. Check Minecraft and mod-loader versions first. EASYPACK does not host or guarantee third-party downloads.</p>
+        </div>
+      </section>
+
+      <section class="section section-tint" id="faq">
+        <div class="container faq-layout">
+          <h2 data-i18n="faqTitle">FAQ & community rules</h2>
+          <div class="faq-list">
+            <details>
+              <summary data-i18n="faq1Question">Can I browse without an account?</summary>
+              <p data-i18n="faq1Answer">Yes. The downloads, guides, and FAQ are available without signing in. The account form is only a front-end demo on this static website.</p>
+            </details>
+            <details>
+              <summary data-i18n="faq2Question">How do I install a Minecraft mod?</summary>
+              <p data-i18n="faq2Answer">Use the Minecraft version and mod loader specified by the mod creator. Fabric mods generally need Fabric Loader and sometimes Fabric API. Put compatible JAR files in the game's mods folder.</p>
+            </details>
+            <details>
+              <summary data-i18n="faq3Question">Why is a download hosted on MediaFire?</summary>
+              <p data-i18n="faq3Answer">Some resources link to their creator-provided MediaFire page. Review the filename and source before downloading; never run files you do not trust.</p>
+            </details>
+            <details>
+              <summary data-i18n="faq4Question">How do I submit a pack or report a problem?</summary>
+              <p data-i18n="faq4Answer">Join our Discord and open the appropriate ticket. Include the resource name, Minecraft version, source link, and creator credits. Only submit content you have permission to share.</p>
+            </details>
+            <details>
+              <summary data-i18n="faq5Question">What are the community rules?</summary>
+              <p data-i18n="faq5Answer">Be respectful, do not spam or harass others, do not share malware or stolen content, credit creators, and follow Discord's Terms of Service and the server rules.</p>
+            </details>
+            <details>
+              <summary data-i18n="faq6Question">Where are skins and PvP servers?</summary>
+              <p data-i18n="faq6Answer">Skins are coming soon. For the skin update, visit pksmod.pages.dev. PvP server listings are also coming soon.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="discord-section" id="discord">
+        <div class="container discord-inner">
+          <div>
+            <span class="eyebrow" data-i18n="discordEyebrow">Play together</span>
+            <h2 data-i18n="discordTitle">Join our Discord</h2>
+            <p data-i18n="discordCopy">Get support, ask questions, suggest packs, and keep up with EASYPACK community updates.</p>
+          </div>
+          <a class="button button-light" href="https://discord.gg/e6jWkpZyBv" target="_blank" rel="noopener noreferrer"><span data-i18n="discordButton">Join Discord</span> ↗</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© <span id="year"></span> EASYPACK! <span data-i18n="footerText">Community-made resources. Please respect original creators.</span></span>
+        <a href="https://pksmod.pages.dev/" target="_blank" rel="noopener noreferrer" data-i18n="skinsLink">Skins — coming soon</a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop hidden" id="authBackdrop" role="presentation">
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" id="closeAuth" type="button" aria-label="Close">×</button>
+      <div class="auth-tabs" role="tablist" aria-label="Account">
+        <button class="auth-tab" type="button" role="tab" aria-selected="true" data-auth-mode="login" data-i18n="loginTab">Log in</button>
+        <button class="auth-tab" type="button" role="tab" aria-selected="false" data-auth-mode="signup" data-i18n="signupTab">Sign up</button>
+      </div>
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="auth-intro" id="authIntro">Log in to your Easymod account.</p>
+      <form class="modal-form" id="authForm">
+        <div id="displayNameField" class="hidden">
+          <label class="form-field"><span data-i18n="displayNameLabel">Display name</span><input name="displayName" autocomplete="nickname" maxlength="32" data-i18n-placeholder="displayNamePlaceholder" placeholder="Your display name"></label>
+        </div>
+        <label class="form-field"><span data-i18n="usernameLabel">Username</span><input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9._\-]+" autocomplete="username" data-i18n-placeholder="usernamePlaceholder" placeholder="Username"><span class="field-hint" data-i18n="usernameHint">3–32 characters: letters, numbers, dot, dash, or underscore.</span></label>
+        <label class="form-field"><span data-i18n="passwordLabel">Password</span><input name="password" required minlength="8" type="password" autocomplete="current-password" data-i18n-placeholder="passwordPlaceholder" placeholder="Enter your password"><span class="field-hint" data-i18n="passwordHint">Use at least 8 characters.</span></label>
+        <div id="confirmPasswordField" class="hidden">
+          <label class="form-field"><span data-i18n="confirmPasswordLabel">Confirm password</span><input name="confirmPassword" minlength="8" type="password" autocomplete="new-password" data-i18n-placeholder="confirmPasswordPlaceholder" placeholder="Enter your password again"></label>
+        </div>
+        <label class="signup-verify hidden" id="signupVerifyField">
+          <input name="signupVerify" type="checkbox" required>
+          <span data-i18n="signupVerify">Verify to continue with Easymod</span>
+        </label>
+        <p class="form-message" id="authMessage" role="status" aria-live="polite"></p>
+        <button class="button" type="submit" id="authSubmit">Log in</button>
+      </form>
+      <p class="form-note" data-i18n="authDemoNote">Demo only: this page does not create accounts or store passwords. Do not enter a real password.</p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="discordDownloadBackdrop" role="presentation">
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="discordDownloadTitle">
+      <button class="modal-close" id="closeDiscordDownload" type="button" aria-label="Close">×</button>
+      <span class="card-tag">DISCORD</span>
+      <h2 id="discordDownloadTitle" data-i18n="discordGateTitle">Join Discord to download</h2>
+      <p class="auth-intro" data-i18n="discordGateCopy">Join the PKSVN Discord server before downloading this mod.</p>
+      <a class="button" id="discordInviteLink" href="https://discord.com/invite/pksvn-discord-community-977553721502355457" target="_blank" rel="noopener noreferrer" data-i18n="discordGateJoin">Join the Discord server ↗</a>
+      <label class="discord-join-confirm">
+        <input id="discordJoinedCheck" type="checkbox" disabled>
+        <span data-i18n="discordGateConfirm">I have joined the server</span>
+      </label>
+      <div class="discord-gate-actions">
+        <a class="button" id="discordModDownload" aria-disabled="true" data-i18n="discordGateDownload">Continue to download ↓</a>
+      </div>
+      <p class="form-note" data-i18n="discordGateNote">This static page cannot check Discord membership automatically. The checkbox is a confirmation only.</p>
+    </section>
+  </div>
+
+  <script>
+    const discordUrl = "https://discord.gg/e6jWkpZyBv";
+    const resources = {
+      pack: [
+        ["3lFurina-GUI-V1", "https://www.mediafire.com/file/syfiqbqi9eceltk/3lFurina-GUI-V1.zip/file"],
+        ["Blackthorn-Pack-Fix", "https://www.mediafire.com/file/8o94tzgfuugqwm0/Blackthorn-Pack-Fix.zip/file"],
+        ["Chevron-Crosshair-v1.0.0", "https://www.mediafire.com/file/v0phni8la2guw7e/Chevron-Crosshair-v1.0.0.zip/file"],
+        ["Exo-Sword-Pack", "https://www.mediafire.com/file/c2l41leb2o0vt2f/Exo-Sword-Pack.zip/file"],
+        ["Girl_Cyperpunk_neon", "https://www.mediafire.com/file/4s64sif3xh3n0jw/Girl_Cyperpunk_neon.zip/file"],
+        ["Kuronami-Melee-Pack", "https://www.mediafire.com/file/2ku317bvyvy3wzb/Kuronami-Melee-Pack.zip/file"],
+        ["Kuronami-Sheriff-Pack", "https://www.mediafire.com/file/08gtp77nkzbios6/Kuronami-Sheriff-Pack.zip/file"],
+        ["lHsin-Wuwa-GUI", "https://www.mediafire.com/file/rzzb1r308qkzugc/lHsin-Wuwa-GUI.zip/file"],
+        ["lHutao-GUI-Edition-V1", "https://www.mediafire.com/file/cfx4bvzva5yaptt/lHutao-GUI-Edition-V1.zip/file"],
+        ["Miku", "https://www.mediafire.com/file/pkqbxy38vet7ytp/Miku.zip/file"],
+        ["porsche-gt3rs", "https://www.mediafire.com/file/b0rkr5mys4bit1u/porsche-gt3rs.zip/file"],
+        ["ValoGun_HoangKhanh", "https://www.mediafire.com/file/0qr6co4xgr48z3q/ValoGun_HoangKhanh.zip/file"],
+        ["VCT26-Melee-Pack", "https://www.mediafire.com/file/vw93u6y9ru65cel/VCT26-Melee-Pack.zip/file"],
+        ["XnonameX", "https://www.mediafire.com/file/i1njyev4h26pufg/XnonameX.zip/file"]
+      ],
+      mod: [
+        ["fabric-api-0.141.7+1.21.11.jar", "downloads/mods/fabric-api-0.141.7+1.21.11.jar"],
+        ["modernfix-5.26.3-build.2.jar", "downloads/mods/modernfix-5.26.3-build.2.jar"],
+        ["pksvnmod-1.1.1.jar", "downloads/mods/pksvnmod-1.1.1.jar"],
+        ["1.21.11-fakefps-1.1.0.jar", "downloads/mods/1.21.11-fakefps-1.1.0.jar"]
+      ]
+    };
+    const copy = {
+      en: {
+        verifyFailed: "Verification failed. Please try again.",
+        verifyUnavailable: "Verification is unavailable. Check your connection and try again.",
+        verifyExpired: "Verification expired. Please try again.",
+        navFeatures: "Features", navSupport: "Support", navGuide: "How to use", navFaq: "FAQ", navDiscord: "Discord", login: "Log in",
+        heroEyebrow: "Your Minecraft community hub", heroTitle: "EASYPACK DOWNLOAD", heroCopy: "Find Minecraft packs and mods, learn how to install them, and get help from the community.", continue: "CONTINUE", browse: "Explore downloads",
+        showcaseEyebrow: "Minecraft Java Edition", showcaseTitle: "Custom items and mobs", showcaseCopy: "Explore community-made weapons, creatures, and visual changes. Check each download's game version and creator notes before installing.", resourceEyebrow: "Resource packs", resourceTitle: "Choose the look you like", resourceCopy: "Preview your resource-pack list, then browse the pack collection below to find a style to try.",
+        catalogEyebrow: "Explore the collection", catalogTitle: "Packs, mods & more", catalogIntro: "Browse community resources. You can explore and download without creating an account.", tabPacks: "Packs", tabMods: "Mods", tabServers: "PvP servers", searchPlaceholder: "Search resources...",
+        supportEyebrow: "We can help", supportTitle: "Support & community", supportIntro: "Need help, found a bug, or want to share something useful? Join the Discord and open a ticket.",
+        ticketTitle: "Open a support ticket", ticketCopy: "Ask about downloads, installation, or report an issue in the support channel.", openDiscordTicket: "Open a Discord ticket",
+        submitTitle: "Share a pack or mod", submitCopy: "Have permission to share a resource? Send its name, version, source, and creator credits to the community.", submitLink: "Suggest a resource",
+        communityTitle: "Community & updates", communityCopy: "Meet other players, discuss PvP, get updates, and check community rules on Discord.", joinCommunity: "Join the community",
+        guideEyebrow: "Quick start", guideTitle: "How to use Easypack", guideIntro: "A few steps to get a resource running and find help when you need it.",
+        guideStep1Title: "Choose a download", guideStep1Copy: "Open Packs or Mods and choose a resource. Check its version and read the creator's notes before downloading.",
+        guideStep2Title: "Install it safely", guideStep2Copy: "For a pack, extract the ZIP if needed and follow its included instructions. For a Fabric mod, install the matching Fabric Loader and API, then place the JAR in your Minecraft “mods” folder.",
+        guideStep3Title: "Get help on Discord", guideStep3Copy: "Create a Discord account with an email, username, and password, verify your email, then join our server and open a ticket if you need support.",
+        guideNotice: "Only install files from sources you trust. Check Minecraft and mod-loader versions first. EASYPACK does not host or guarantee third-party downloads.",
+        faqTitle: "FAQ & community rules", faq1Question: "Can I browse without an account?", faq1Answer: "Yes. The downloads, guides, and FAQ are available without signing in. The account form is only a front-end demo on this static website.",
+        faq2Question: "How do I install a Minecraft mod?", faq2Answer: "Use the Minecraft version and mod loader specified by the mod creator. Fabric mods generally need Fabric Loader and sometimes Fabric API. Put compatible JAR files in the game's mods folder.",
+        faq3Question: "Why is a download hosted on MediaFire?", faq3Answer: "Some resources link to their creator-provided MediaFire page. Review the filename and source before downloading; never run files you do not trust.",
+        faq4Question: "How do I submit a pack or report a problem?", faq4Answer: "Join our Discord and open the appropriate ticket. Include the resource name, Minecraft version, source link, and creator credits. Only submit content you have permission to share.",
+        faq5Question: "What are the community rules?", faq5Answer: "Be respectful, do not spam or harass others, do not share malware or stolen content, credit creators, and follow Discord's Terms of Service and the server rules.",
+        faq6Question: "Where are skins and PvP servers?", faq6Answer: "Skins are coming soon. For the skin update, visit pksmod.pages.dev. PvP server listings are also coming soon.",
+        discordEyebrow: "Play together", discordTitle: "Join our Discord", discordCopy: "Get support, ask questions, suggest packs, and keep up with EASYPACK community updates.", discordButton: "Join Discord",
+        footerText: "Community-made resources. Please respect original creators.", skinsLink: "Skins — coming soon",
+        loginTab: "Log in", signupTab: "Sign up", authLoginTitle: "Welcome back", authLoginIntro: "Log in to your Easymod account.", authSignupTitle: "Create an account", authSignupIntro: "Create an Easymod account to save your profile.", displayNameLabel: "Display name", displayNamePlaceholder: "Your display name",
+        usernameLabel: "Username", usernamePlaceholder: "Username", usernameHint: "3–32 characters: letters, numbers, dot, dash, or underscore.", passwordLabel: "Password", passwordPlaceholder: "Enter your password", passwordHint: "Use at least 8 characters.",
+        confirmPasswordLabel: "Confirm password", confirmPasswordPlaceholder: "Enter your password again", authDemoNote: "Demo only: this page does not create accounts or store passwords. Do not enter a real password.",
+        loginSuccess: "This demo does not create or sign in to an account. You can browse the site without an account.", signupSuccess: "Demo only: account creation is not connected to a server; no account or password was saved.",
+        passwordMismatch: "Passwords do not match.", signupVerify: "Verify to continue with Easymod.",
+        packTag: "PACK", modTag: "MOD", download: "Open download", modDownload: "Download JAR", modInstall: "Mod file · Minecraft 1.21.11",
+        discordGateTitle: "Join Discord to download", discordGateCopy: "Open the PKSVN Discord invite, join the server, then confirm below to download this mod.", discordGateJoin: "Join the Discord server ↗", discordGateConfirm: "I have joined the server", discordGateDownload: "Continue to download ↓", discordGateNote: "This static page cannot check Discord membership automatically. The checkbox is a confirmation only.", discordGateCardButton: "Join Discord to download",
+        serversSoon: "PvP server listings are coming soon. Join Discord to suggest a server.", serverName: "My Server", serverAddress: "Server address: easypackpvp.asia", serverStatus: "COMING SOON", noResults: "No matching resources found."
+      },
+      vi: {
+        verifyFailed: "Xác minh không thành công. Vui lòng thử lại.",
+        verifyUnavailable: "Không thể xác minh lúc này. Hãy kiểm tra kết nối rồi thử lại.",
+        verifyExpired: "Xác minh đã hết hạn. Vui lòng thử lại.",
+        navFeatures: "Tính năng", navSupport: "Hỗ trợ", navGuide: "Cách dùng", navFaq: "Hỏi đáp", navDiscord: "Discord", login: "Đăng nhập",
+        heroEyebrow: "Góc cộng đồng Minecraft của bạn", heroTitle: "EASYPACK DOWNLOAD", heroCopy: "Tìm pack và mod Minecraft, xem cách cài đặt và nhận hỗ trợ từ cộng đồng.", continue: "TIẾP TỤC", browse: "Xem nội dung tải xuống",
+        showcaseEyebrow: "Minecraft Java Edition", showcaseTitle: "Vật phẩm và mob tùy chỉnh", showcaseCopy: "Khám phá vũ khí, sinh vật và thay đổi hình ảnh do cộng đồng tạo. Hãy kiểm tra phiên bản trò chơi và ghi chú của tác giả trước khi cài.", resourceEyebrow: "Resource packs", resourceTitle: "Chọn giao diện bạn thích", resourceCopy: "Xem danh sách resource pack minh họa, rồi tìm phong cách phù hợp trong bộ sưu tập pack bên dưới.",
+        catalogEyebrow: "Khám phá bộ sưu tập", catalogTitle: "Pack, mod và nhiều hơn", catalogIntro: "Khám phá tài nguyên cộng đồng. Bạn có thể xem và tải xuống mà không cần tạo tài khoản.", tabPacks: "Pack", tabMods: "Mod", tabServers: "Máy chủ PvP", searchPlaceholder: "Tìm tài nguyên...",
+        supportEyebrow: "Chúng tôi có thể giúp", supportTitle: "Hỗ trợ & cộng đồng", supportIntro: "Cần giúp đỡ, muốn báo lỗi hoặc chia sẻ tài nguyên? Tham gia Discord và mở ticket.",
+        ticketTitle: "Gửi ticket hỗ trợ", ticketCopy: "Hỏi về tải xuống, cài đặt hoặc báo sự cố trong kênh hỗ trợ.", openDiscordTicket: "Mở ticket Discord",
+        submitTitle: "Chia sẻ pack hoặc mod", submitCopy: "Chỉ gửi tài nguyên bạn có quyền chia sẻ. Gửi tên, phiên bản, nguồn và thông tin ghi công tác giả cho cộng đồng.", submitLink: "Đề xuất tài nguyên",
+        communityTitle: "Cộng đồng & cập nhật", communityCopy: "Gặp gỡ người chơi, trò chuyện PvP, nhận cập nhật và xem nội quy trên Discord.", joinCommunity: "Tham gia cộng đồng",
+        guideEyebrow: "Bắt đầu nhanh", guideTitle: "Cách dùng Easypack", guideIntro: "Một vài bước để cài tài nguyên và tìm hỗ trợ khi cần.",
+        guideStep1Title: "Chọn nội dung tải", guideStep1Copy: "Mở Pack hoặc Mod và chọn tài nguyên. Kiểm tra phiên bản, đọc ghi chú của tác giả trước khi tải.",
+        guideStep2Title: "Cài đặt an toàn", guideStep2Copy: "Với pack, giải nén ZIP nếu cần rồi làm theo hướng dẫn đi kèm. Với mod Fabric, cài Fabric Loader và API phù hợp, sau đó đặt tệp JAR vào thư mục “mods” của Minecraft.",
+        guideStep3Title: "Nhận hỗ trợ trên Discord", guideStep3Copy: "Tạo tài khoản Discord bằng email, tên người dùng và mật khẩu, xác minh email, rồi tham gia máy chủ và mở ticket nếu cần hỗ trợ.",
+        guideNotice: "Chỉ cài tệp từ nguồn bạn tin tưởng. Kiểm tra phiên bản Minecraft và mod loader trước. EASYPACK không lưu trữ hay bảo đảm các bản tải xuống của bên thứ ba.",
+        faqTitle: "Hỏi đáp & nội quy", faq1Question: "Tôi có thể xem trang mà không cần tài khoản không?", faq1Answer: "Có. Bạn có thể xem nội dung tải xuống, hướng dẫn và hỏi đáp mà không cần đăng nhập. Biểu mẫu tài khoản chỉ là giao diện minh họa trên trang tĩnh này.",
+        faq2Question: "Cài mod Minecraft như thế nào?", faq2Answer: "Dùng đúng phiên bản Minecraft và mod loader mà tác giả yêu cầu. Mod Fabric thường cần Fabric Loader và đôi khi cần Fabric API. Đặt các tệp JAR tương thích vào thư mục mods của trò chơi.",
+        faq3Question: "Tại sao liên kết tải được lưu trên MediaFire?", faq3Answer: "Một số tài nguyên dẫn đến trang MediaFire do tác giả cung cấp. Hãy kiểm tra tên tệp và nguồn trước khi tải; không chạy tệp mà bạn không tin tưởng.",
+        faq4Question: "Gửi pack hoặc báo lỗi bằng cách nào?", faq4Answer: "Tham gia Discord và mở ticket phù hợp. Ghi tên tài nguyên, phiên bản Minecraft, liên kết nguồn và thông tin tác giả. Chỉ gửi nội dung bạn có quyền chia sẻ.",
+        faq5Question: "Nội quy cộng đồng là gì?", faq5Answer: "Tôn trọng mọi người, không spam hay quấy rối, không chia sẻ mã độc hoặc nội dung ăn cắp, ghi công tác giả và tuân thủ Điều khoản dịch vụ Discord cùng nội quy máy chủ.",
+        faq6Question: "Skin và máy chủ PvP ở đâu?", faq6Answer: "Skin sẽ có trong bản cập nhật sau. Xem trang pksmod.pages.dev để theo dõi. Danh sách máy chủ PvP cũng sẽ được bổ sung sau.",
+        discordEyebrow: "Cùng chơi nhé", discordTitle: "Tham gia Discord", discordCopy: "Nhận hỗ trợ, đặt câu hỏi, đề xuất pack và theo dõi cập nhật cộng đồng EASYPACK.", discordButton: "Vào Discord",
+        footerText: "Tài nguyên do cộng đồng chia sẻ. Hãy tôn trọng tác giả gốc.", skinsLink: "Skin — sắp ra mắt",
+        loginTab: "Đăng nhập", signupTab: "Đăng ký", authLoginTitle: "Mừng bạn quay lại", authLoginIntro: "Đăng nhập tài khoản Easymod.", authSignupTitle: "Tạo tài khoản", authSignupIntro: "Tạo tài khoản Easymod để lưu hồ sơ.", displayNameLabel: "Tên hiển thị", displayNamePlaceholder: "Tên hiển thị của bạn",
+        usernameLabel: "Tên đăng nhập", usernamePlaceholder: "Tên đăng nhập", usernameHint: "3–32 ký tự: chữ cái, số, dấu chấm, gạch ngang hoặc gạch dưới.", passwordLabel: "Mật khẩu", passwordPlaceholder: "Nhập mật khẩu", passwordHint: "Sử dụng ít nhất 8 ký tự.",
+        confirmPasswordLabel: "Nhập lại mật khẩu", confirmPasswordPlaceholder: "Nhập lại mật khẩu", authDemoNote: "Bản minh họa: trang này chưa tạo tài khoản hay lưu mật khẩu. Đừng nhập mật khẩu thật.",
+        loginSuccess: "Bản minh họa chưa tạo tài khoản hoặc đăng nhập thật. Bạn có thể xem trang mà không cần tài khoản.", signupSuccess: "Bản minh họa: chức năng tạo tài khoản chưa kết nối máy chủ; không có tài khoản hay mật khẩu nào được lưu.",
+        passwordMismatch: "Mật khẩu nhập lại không khớp.", signupVerify: "Xác minh để tiếp tục đăng ký Easymod.",
+        packTag: "PACK", modTag: "MOD", download: "Mở trang tải", modDownload: "Tải tệp JAR", modInstall: "Tệp mod · Minecraft 1.21.11",
+        discordGateTitle: "Tham gia Discord để tải xuống", discordGateCopy: "Mở lời mời Discord PKSVN, tham gia máy chủ rồi xác nhận bên dưới để tải mod này.", discordGateJoin: "Tham gia máy chủ Discord ↗", discordGateConfirm: "Tôi đã tham gia máy chủ", discordGateDownload: "Tiếp tục tải xuống ↓", discordGateNote: "Trang tĩnh này không thể tự kiểm tra thành viên Discord. Ô đánh dấu chỉ là xác nhận.", discordGateCardButton: "Tham gia Discord để tải",
+        serversSoon: "Danh sách máy chủ PvP sẽ có sau. Tham gia Discord để đề xuất máy chủ.", serverName: "My Server", serverAddress: "Địa chỉ máy chủ: easypackpvp.asia", serverStatus: "SẮP RA MẮT", noResults: "Không tìm thấy tài nguyên phù hợp."
+      }
+    };
+    let language = "en";
+    let selectedCategory = "pack";
+    let authMode = "login";
+    let signupVerified = false;
+    let turnstileWidgetId = null;
+    let verificationPending = false;
+
+    function setVerifyStatus(messageKey) {
+      const status = document.getElementById("verifyStatus");
+      status.dataset.messageKey = messageKey || "";
+      status.textContent = messageKey ? copy[language][messageKey] : "";
+      status.hidden = !messageKey;
+    }
+
+    function renderTurnstileWidget() {
+      if (!window.turnstile) return;
+      const container = document.getElementById("turnstileContainer");
+      if (turnstileWidgetId !== null) window.turnstile.remove(turnstileWidgetId);
+      turnstileWidgetId = window.turnstile.render(container, {
+        sitekey: container.dataset.sitekey,
+        theme: "light",
+        language,
+        action: "easypack_access",
+        callback: verifyTurnstileToken,
+        "error-callback": () => setVerifyStatus("verifyUnavailable"),
+        "expired-callback": () => setVerifyStatus("verifyExpired")
+      });
+    }
+
+    async function verifyTurnstileToken(token) {
+      if (verificationPending) return;
+      verificationPending = true;
+      setVerifyStatus("");
+      try {
+        const response = await fetch("/api/verify-turnstile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token })
+        });
+        const result = await response.json();
+        if (!response.ok || result.success !== true) {
+          setVerifyStatus("verifyFailed");
+          if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+          return;
+        }
+        window.setTimeout(() => {
+          document.getElementById("verifyScreen").classList.add("hidden");
+          document.getElementById("siteContent").classList.remove("hidden");
+          document.body.classList.remove("locked");
+        }, 250);
+      } catch {
+        setVerifyStatus("verifyUnavailable");
+        if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+      } finally {
+        verificationPending = false;
+      }
+    }
+
+    function translatePage() {
+      document.documentElement.lang = language;
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        const key = node.dataset.i18n;
+        if (copy[language][key]) node.textContent = copy[language][key];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+        const key = node.dataset.i18nPlaceholder;
+        if (copy[language][key]) node.placeholder = copy[language][key];
+      });
+      document.querySelectorAll("[data-language-label]").forEach((node) => { node.textContent = language.toUpperCase(); });
+      const verifyStatus = document.getElementById("verifyStatus");
+      if (verifyStatus.dataset.messageKey) setVerifyStatus(verifyStatus.dataset.messageKey);
+      updateAuthMode();
+      renderResources();
+      if (!document.getElementById("verifyScreen").classList.contains("hidden")) renderTurnstileWidget();
+    }
+
+    function renderResources() {
+      const grid = document.getElementById("catalogGrid");
+      const query = document.getElementById("catalogSearch").value.trim().toLowerCase();
+      if (selectedCategory === "server") {
+        grid.replaceChildren();
+        const card = document.createElement("article");
+        card.className = "item-card";
+        const status = document.createElement("span");
+        status.className = "card-tag";
+        status.textContent = copy[language].serverStatus;
+        const name = document.createElement("h3");
+        name.textContent = copy[language].serverName;
+        const address = document.createElement("p");
+        address.textContent = copy[language].serverAddress;
+        const note = document.createElement("p");
+        note.className = "empty-state";
+        note.textContent = copy[language].serversSoon;
+        card.append(status, name, address);
+        grid.append(card, note);
+        return;
+      }
+      const list = resources[selectedCategory].filter(([name]) => name.toLowerCase().includes(query));
+      if (!list.length) {
+        grid.innerHTML = '<p class="empty-state">' + copy[language].noResults + '</p>';
+        return;
+      }
+      grid.replaceChildren();
+      list.forEach(([name, url]) => {
+        const card = document.createElement("article");
+        card.className = "item-card";
+        const tag = document.createElement("span");
+        tag.className = "card-tag";
+        tag.textContent = selectedCategory === "pack" ? copy[language].packTag : copy[language].modTag;
+        const title = document.createElement("h3");
+        title.textContent = name;
+        const description = document.createElement("p");
+        const requiresDiscord = selectedCategory === "mod" && name === "pksvnmod-1.1.1.jar";
+        const link = document.createElement(requiresDiscord ? "button" : "a");
+        link.className = "card-link";
+        if (requiresDiscord) {
+          link.type = "button";
+          link.classList.add("card-link-button");
+          link.textContent = copy[language].discordGateCardButton + " →";
+          link.addEventListener("click", () => openDiscordDownload(url, name));
+        }
+        if (selectedCategory === "pack") {
+          description.textContent = language === "en" ? "Community resource · ZIP download" : "Tài nguyên cộng đồng · tải tệp ZIP";
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = copy[language].download + " ↗";
+        } else {
+          description.textContent = copy[language].modInstall;
+          if (!requiresDiscord) {
+            link.href = url;
+            link.download = name;
+            link.textContent = copy[language].modDownload + " ↓";
+          }
+        }
+        card.append(tag, title, description, link);
+        grid.append(card);
+      });
+    }
+
+    function openDiscordDownload(url, filename) {
+      const checkbox = document.getElementById("discordJoinedCheck");
+      const downloadLink = document.getElementById("discordModDownload");
+      checkbox.checked = false;
+      checkbox.disabled = true;
+      downloadLink.removeAttribute("href");
+      downloadLink.removeAttribute("download");
+      downloadLink.setAttribute("aria-disabled", "true");
+      downloadLink.dataset.url = url;
+      downloadLink.dataset.filename = filename;
+      document.getElementById("discordDownloadBackdrop").classList.remove("hidden");
+      document.body.classList.add("locked");
+      document.querySelector('#discordDownloadBackdrop [href^="https://discord.com"]').focus();
+    }
+
+    function updateAuthMode() {
+      const isSignup = authMode === "signup";
+      document.querySelectorAll("[data-auth-mode]").forEach((button) => {
+        button.setAttribute("aria-selected", String(button.dataset.authMode === authMode));
+      });
+      document.getElementById("displayNameField").classList.toggle("hidden", !isSignup);
+      document.getElementById("confirmPasswordField").classList.toggle("hidden", !isSignup);
+      document.getElementById("signupVerifyField").classList.toggle("hidden", !isSignup);
+      document.querySelector('[name="displayName"]').required = isSignup;
+      document.querySelector('[name="confirmPassword"]').required = isSignup;
+      document.querySelector('[name="signupVerify"]').required = isSignup;
+      document.querySelector('[name="signupVerify"]').checked = signupVerified;
+      document.querySelector('[name="password"]').autocomplete = isSignup ? "new-password" : "current-password";
+      document.getElementById("authTitle").textContent = copy[language][isSignup ? "authSignupTitle" : "authLoginTitle"];
+      document.getElementById("authIntro").textContent = copy[language][isSignup ? "authSignupIntro" : "authLoginIntro"];
+      document.getElementById("authSubmit").textContent = copy[language][isSignup ? "signupTab" : "loginTab"];
+      document.getElementById("authMessage").textContent = "";
+      document.getElementById("authSubmit").disabled = isSignup && !signupVerified;
+    }
+
+    function openAuth(mode) {
+      authMode = mode || "login";
+      updateAuthMode();
+      document.getElementById("authBackdrop").classList.remove("hidden");
+      document.body.classList.add("locked");
+      if (authMode === "signup") {
+        signupVerified = false;
+        document.querySelector('[name="signupVerify"]').checked = false;
+        updateAuthMode();
+      }
+      document.querySelector('[name="username"]').focus();
+    }
+
+    document.querySelectorAll("[data-language-toggle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        language = language === "en" ? "vi" : "en";
+        translatePage();
+      });
+    });
+    document.querySelectorAll("[data-category]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedCategory = button.dataset.category;
+        document.querySelectorAll("[data-category]").forEach((tab) => tab.setAttribute("aria-selected", String(tab === button)));
+        renderResources();
+      });
+    });
+    document.getElementById("catalogSearch").addEventListener("input", renderResources);
+    document.querySelectorAll("[data-open-auth]").forEach((button) => button.addEventListener("click", () => openAuth(button.dataset.openAuth || "login")));
+    document.querySelectorAll("[data-auth-mode]").forEach((button) => button.addEventListener("click", () => {
+      authMode = button.dataset.authMode;
+      signupVerified = false;
+      updateAuthMode();
+    }));
+    document.querySelector('[name="signupVerify"]').addEventListener("change", (event) => {
+      signupVerified = event.currentTarget.checked;
+      document.getElementById("authSubmit").disabled = authMode === "signup" && !signupVerified;
+    });
+    document.getElementById("closeAuth").addEventListener("click", () => {
+      document.getElementById("authBackdrop").classList.add("hidden");
+      document.body.classList.remove("locked");
+    });
+    document.getElementById("authBackdrop").addEventListener("click", (event) => {
+      if (event.target === event.currentTarget) {
+        event.currentTarget.classList.add("hidden");
+        document.body.classList.remove("locked");
+      }
+    });
+    document.getElementById("discordJoinedCheck").addEventListener("change", (event) => {
+      const downloadLink = document.getElementById("discordModDownload");
+      if (event.currentTarget.checked) {
+        downloadLink.href = downloadLink.dataset.url;
+        downloadLink.download = downloadLink.dataset.filename;
+        downloadLink.removeAttribute("aria-disabled");
+      } else {
+        downloadLink.removeAttribute("href");
+        downloadLink.removeAttribute("download");
+        downloadLink.setAttribute("aria-disabled", "true");
+      }
+    });
+    document.getElementById("discordInviteLink").addEventListener("click", () => {
+      document.getElementById("discordJoinedCheck").disabled = false;
+    });
+    const discordDownloadBackdrop = document.getElementById("discordDownloadBackdrop");
+    function closeDiscordDownload() {
+      discordDownloadBackdrop.classList.add("hidden");
+      document.body.classList.remove("locked");
+    }
+    document.getElementById("closeDiscordDownload").addEventListener("click", closeDiscordDownload);
+    discordDownloadBackdrop.addEventListener("click", (event) => {
+      if (event.target === event.currentTarget) closeDiscordDownload();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !document.getElementById("authBackdrop").classList.contains("hidden")) {
+        document.getElementById("authBackdrop").classList.add("hidden");
+        document.body.classList.remove("locked");
+      } else if (event.key === "Escape" && !discordDownloadBackdrop.classList.contains("hidden")) {
+        closeDiscordDownload();
+      }
+    });
+    document.getElementById("authForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const values = new FormData(form);
+      const message = document.getElementById("authMessage");
+      if (authMode === "signup" && values.get("password") !== values.get("confirmPassword")) {
+        message.textContent = copy[language].passwordMismatch;
+        return;
+      }
+      if (authMode === "login") {
+        message.textContent = copy[language].loginSuccess;
+        form.reset();
+        return;
+      }
+      if (!signupVerified) {
+        return;
+      }
+      message.textContent = copy[language].signupSuccess;
+      form.reset();
+      signupVerified = false;
+      document.getElementById("authSubmit").disabled = true;
+    });
+    document.getElementById("menuButton").addEventListener("click", (event) => {
+      const nav = document.getElementById("mainNav");
+      const isOpen = nav.classList.toggle("open");
+      event.currentTarget.setAttribute("aria-expanded", String(isOpen));
+    });
+    document.querySelectorAll("#mainNav a").forEach((link) => link.addEventListener("click", () => {
+      document.getElementById("mainNav").classList.remove("open");
+      document.getElementById("menuButton").setAttribute("aria-expanded", "false");
+    }));
+    document.getElementById("year").textContent = new Date().getFullYear();
+    translatePage();
+    const turnstileScript = document.createElement("script");
+    turnstileScript.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    turnstileScript.async = true;
+    turnstileScript.defer = true;
+    turnstileScript.addEventListener("load", renderTurnstileWidget);
+    turnstileScript.addEventListener("error", () => setVerifyStatus("verifyUnavailable"));
+    document.head.append(turnstileScript);
+  </script>
+</body>
+</html>
